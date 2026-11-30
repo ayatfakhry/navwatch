@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>navwatch: how often is a satellite's own message wrong?</title>
+<meta name="description" content="navwatch compares the orbit and clock that GPS and Galileo satellites broadcast with precise products published later, and logs every time the broadcast was wrong.">
+<link rel="stylesheet" href="assets/style.css">
+<script src="assets/data.js" defer></script>
+<script src="assets/app.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="wrap bar">
+    <a class="brand" href="#">navwatch</a>
+    <nav aria-label="Sections">
+      <a href="#results">Results</a>
+      <a href="#events">Events</a>
+      <a href="#charts">Charts</a>
+      <a href="#map">Map</a>
+      <a href="#limits">Limits</a>
+      <a class="gh" href="https://github.com/ayatfakhry/navwatch">GitHub</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+<section class="hero">
+  <div class="wrap">
+    <p class="eyebrow">GPS and Galileo integrity monitor</p>
+    <h1>How often is the satellite's own message wrong?</h1>
+    <p class="lede">Every GPS and Galileo satellite broadcasts its own orbit and clock, and receivers trust that message.
+      navwatch checks it after the fact. Every 5 minutes it compares the broadcast message with the final precise
+      orbits and clocks published later, and logs each time the two differed by more than 2 m. It also records
+      whether the satellite had already flagged itself as unhealthy.</p>
+    <div class="hero-actions">
+      <a class="btn primary" href="https://github.com/ayatfakhry/navwatch">Source code on GitHub</a>
+      <a class="btn" href="#results">See the results</a>
+    </div>
+    <dl class="facts">
+      <div><dt>Test period</dt><dd>15 May to 30 Sep 2024</dd></div>
+      <div><dt>Days</dt><dd>139</dd></div>
+      <div><dt>Satellites</dt><dd>56</dd></div>
+      <div><dt>Satellite epochs</dt><dd>2,241,763</dd></div>
+    </dl>
+  </div>
+</section>
+
+<section id="results" class="band">
+  <div class="wrap">
+    <h2>Key results: the 2024 run</h2>
+    <p class="intro">The detector settings were fixed on a reference window (1 to 14 May 2024) before the test period was
+      looked at. The message selection rule was corrected after a first run (see below).</p>
+    <div class="tiles" id="tiles"></div>
+    <div class="cols">
+      <div>
+        <h3>What the 31 events are</h3>
+        <p>11 events match a published GPS outage notice (NANU). 11 come from Galileo E14 and E18, two satellites
+          that have been declared not usable since 2021 because they are in the wrong orbits; they flag themselves as
+          unhealthy. That leaves 9 events with no notice: 8 small GPS events between 2.1 and 4.4 m, and Galileo
+          E12 on 21 July, with a 29.8 m clock error, no health flag and no notice.</p>
+        <p>The events also show up with other reference products. GFZ final products see 30 of the 31 events, and
+          median errors differ from ESA by about 2 cm, so the events do not come from one analysis centre.</p>
+      </div>
+      <div>
+        <h3>Seen from Cairo</h3>
+        <p>For each event of 3 m or more, the satellite error was turned into the range error a receiver in Cairo
+          would see, counting only minutes when the satellite was above 10 degrees and not yet declared bad.
+          <span id="cairo-count"></span></p>
+        <div class="table-wrap"><table id="cairo-table" class="compact"></table></div>
+        <p class="note">These are worst cases for a plain least-squares fix with one bad range and no fault exclusion
+          in the receiver. The largest events (G07 at 34 km, G29 at 100 m, E18 at 89.6 m) were already declared
+          unhealthy, and E12 was below Cairo's horizon.</p>
+      </div>
+    </div>
+    <details class="aside">
+      <summary>Why the first run found 95 events</summary>
+      <p>The first version kept using a GPS message up to 4 hours after its reference time, which is 2 hours past the
+        end of its validity. On real orbits such an expired message drifts by tens of metres, so 50 of the 95 events
+        were false alarms, including a cluster on 4 to 5 September. With the corrected rule, the one a receiver uses,
+        the test period has 31 events. Because the correction was made after the first results had been seen, it is
+        marked post-hoc. The original output is kept in the repository.</p>
+    </details>
+  </div>
+</section>
+
+<section id="events">
+  <div class="wrap">
+    <h2>All 2024 events</h2>
+    <div class="filters" role="group" aria-label="Filter events">
+      <div class="seg" role="radiogroup" aria-label="System" id="f-sys"></div>
+      <label class="sel">Group
+        <select id="f-group">
+          <option value="all">All groups</option>
+          <option value="nanu">Matches a GPS notice</option>
+          <option value="declared">Galileo E14/E18 (declared not usable)</option>
+          <option value="none">No notice found</option>
+        </select>
+      </label>
+      <p class="count" id="f-count" aria-live="polite"></p>
+    </div>
+    <div class="table-wrap">
+      <table id="ev-table">
+        <thead><tr>
+          <th scope="col" data-k="sat">Satellite</th>
+          <th scope="col" data-k="start">Start (UTC)</th>
+          <th scope="col" data-k="end">End (UTC)</th>
+          <th scope="col" data-k="peak" class="num">Peak error (m)</th>
+          <th scope="col" data-k="clock" class="num">Clock (m)</th>
+          <th scope="col" data-k="orbit" class="num">Orbit (m)</th>
+          <th scope="col" data-k="flag">Health flag</th>
+          <th scope="col" data-k="ref">Notice</th>
+        </tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <p class="note">Peak error is the signal-in-space range error (SISRE), the part of the orbit and clock error that reaches
+      a receiver's range measurement. Click a column heading to sort.</p>
+  </div>
+</section>
+
+<section id="charts" class="band">
+  <div class="wrap">
+    <h2>Charts</h2>
+    <figure class="chart">
+      <figcaption><b>2024 event timeline.</b> Each dot is one event, placed by its start time and peak error (log scale).</figcaption>
+      <div id="timeline" class="plot"></div>
+      <div class="legend" id="tl-legend"></div>
+    </figure>
+    <figure class="chart">
+      <figcaption><b>Median error by satellite generation, 2020 to 2025.</b> One 10-day window each May. Same scale in every panel.</figcaption>
+      <div id="history" class="multiples"></div>
+      <details class="aside">
+        <summary>Show as a table</summary>
+        <div class="table-wrap"><table id="history-table" class="compact"></table></div>
+      </details>
+      <p class="note">GPS medians drop from 0.3 to 0.4 m (Block IIF, IIR-M) and about 0.7 m (GPS III, 2021 to 2023) to about
+        0.2 m in 2024 and 2025. The cause of that step has not been established; see the limits below.</p>
+    </figure>
+  </div>
+</section>
+
+<section id="map">
+  <div class="wrap">
+    <h2>Where the largest undeclared events would have been felt</h2>
+    <p class="intro">For four events with no health flag at the time, the largest horizontal position shift a receiver would have
+      shown, across the world. Grey areas never had the satellite above 10 degrees. The shading is from the project's
+      user-impact script, and the coastlines (Natural Earth, public domain) are added on top. Each panel has its own colour scale.</p>
+    <div class="maps" id="maps"></div>
+    <p class="note">This maps a range bias to a position shift with the real satellite geometry. It is not a receiver simulation;
+      real receivers can often detect and exclude one bad range.</p>
+  </div>
+</section>
+
+<section id="y2025" class="band">
+  <div class="wrap">
+    <h2>2025: the same settings on new data</h2>
+    <p class="intro">Same code and settings as 2024, with no tuning. Reference window 1 to 14 May 2025, test window 15 May to 30 September 2025.</p>
+    <div class="cols">
+      <div>
+        <p id="y25-text"></p>
+        <p>A post-hoc check that calibrates G21 on its own first 7 days leaves no G21 events. The remaining events look like 2024:
+          the satellites already declared unusable, outages with a notice, and one large unexplained event.</p>
+      </div>
+      <div class="breakdown" id="y25-bars" role="img"></div>
+    </div>
+  </div>
+</section>
+
+<section id="method">
+  <div class="wrap">
+    <h2>How it works</h2>
+    <ol class="steps">
+      <li><b>Pick the message a receiver would use.</b> For every 5-minute epoch, take the most recently transmitted
+        broadcast message that is still valid. For GPS that means within 2 hours of its reference time.</li>
+      <li><b>Compare with the precise product.</b> Compute the broadcast orbit and clock with the ICD equations and subtract
+        the ESA final orbit and clock. The difference is split into radial, along-track, cross-track and clock components.</li>
+      <li><b>Turn it into one range error.</b> Combine the components into the signal-in-space range error with the usual
+        weights for medium Earth orbit, after removing each satellite's constant antenna offset measured in the reference window.</li>
+      <li><b>Alarm.</b> Raise an alarm when the error is above max(2 m, median plus 8 robust sigma) for two consecutive
+        epochs, and merge alarms that are close in time into events.</li>
+    </ol>
+    <p class="note">Injected test faults of 3 m or more are detected about 100% of the time, 2 m faults about 70%, and smaller ones are not.
+      The 2 m floor is a choice, not a limit of the data.</p>
+  </div>
+</section>
+
+<section id="limits" class="band">
+  <div class="wrap">
+    <h2>Limits</h2>
+    <ul class="limits">
+      <li><b>The GPS accuracy step between 2023 and 2024 is unexplained.</b> It could come from the broadcast messages, the reference
+        product or the pipeline. The history uses one 10-day window per year and can miss events.</li>
+      <li><b>Galileo antenna offsets have a 0.19 m gap.</b> The IGS antenna calibration (ANTEX) matches the measured offsets closely for GPS,
+        but for Galileo it is a constant 0.19 m larger, for reasons not yet known. Running the detector with ANTEX offsets gives the same 31 events.</li>
+      <li><b>BeiDou is a first look only.</b> Each satellite has a constant clock offset of several metres that is removed per satellite,
+        and that handling is not validated. GEO satellites are not covered.</li>
+      <li><b>CDDIS data was not used.</b> Navigation files come from BKG and precise products from ESA, GFZ and IGS.</li>
+      <li><b>The reference is not ground truth.</b> Final products appear about two weeks later, so this is an audit tool, not a live monitor.</li>
+      <li><b>Not every choice was fixed in advance.</b> The detector settings and the 2025 run were. The corrected message selection, the
+        rule that a data gap breaks a run of epochs, and the late G21 calibration were added after seeing results.</li>
+      <li><b>Small events are not proven faults.</b> The 2 to 4 m GPS events have no notice and may be noise or reference error.</li>
+    </ul>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap foot">
+    <p><b>navwatch</b> is open source under the MIT licence. Code, data and the scripts behind every number on this page:
+      <a href="https://github.com/ayatfakhry/navwatch">github.com/ayatfakhry/navwatch</a>.</p>
+    <p class="note">Reference products: ESA and GFZ final, IGS combined. Notices: GPS NANU archive, Galileo NAGU archive. Coastlines: Natural Earth.</p>
+  </div>
+</footer>
+</body>
+</html>

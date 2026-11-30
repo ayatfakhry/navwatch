@@ -95,7 +95,7 @@ their accuracy field switched to NAPA 70 and 30 minutes later. 8 small GPS event
 range error seen by a receiver and the position shift a plain least-squares fix would show with the real GPS and Galileo satellites above 10 degrees
 (one bad range, no RAIM: a worst case). Only minutes where the satellite was visible from Cairo and not already declared bad count.
 2024: 3 of 26 events qualify, with at most 7.5 m range error and 2 m position shift (G15 on 21 August). 2025: 1 of 46 (G21 on 2 July, 2.2 m range, 0.5 m position).
-The largest events (G07 34 km, E18 53 m, G29 100 m) were already declared unhealthy. E12 (30 m, undeclared) was below the horizon for Cairo.
+The largest events (G07 34 km, E18 89.6 m, G29 100 m) were already declared unhealthy. E12 (30 m, undeclared) was below the horizon for Cairo.
 The map shows only a latitude and longitude grid with city dots; no coastlines.
 
 ### Navigation file audit
