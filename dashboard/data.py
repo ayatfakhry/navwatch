@@ -39,6 +39,8 @@ def version():
 def _clean(v):
     if isinstance(v, float) and math.isnan(v):
         return None
+    if isinstance(v, float):
+        return round(v, 9)
     return v
 
 
