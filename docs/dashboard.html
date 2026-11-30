@@ -1,0 +1,312 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>navwatch: broadcast message integrity</title><style>:root{--navy:#12304f;--ink:#1b2430;--mut:#5a6677;--bg:#f4f7fb;--card:#fff;--line:#dbe3ee;--blue:#1f5fa8;--or:#d95f02;--grey:#7a8696;--red:#b42318;--green:#1a7f4b}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:var(--bg)}
+.wrap{max-width:1080px;margin:0 auto;padding:0 18px}
+header{background:var(--navy);color:#fff;padding:26px 0 0}
+header h1{margin:0 0 6px;font-size:1.7rem}
+header p{margin:0 0 14px;color:#d3e0ef;max-width:800px}
+.banner{background:#fff4e5;border-left:4px solid var(--or);padding:10px 14px;margin:16px 0;border-radius:6px}
+nav.tabs{display:flex;gap:4px;overflow-x:auto}
+nav.tabs button{background:transparent;color:#cfe0f3;border:0;border-bottom:3px solid transparent;padding:10px 12px;font:inherit;font-weight:600;cursor:pointer;white-space:nowrap}
+nav.tabs button[aria-selected=true]{color:#fff;border-bottom-color:#7fb3ff}
+section.panel{display:none;padding:8px 0 30px}section.panel.active{display:block}
+h2{font-size:1.3rem;margin:18px 0 6px}h3{font-size:1.05rem;margin:18px 0 6px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin:12px 0}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.kpi b{display:block;font-size:1.8rem;color:var(--blue);line-height:1.2}.kpi span{color:var(--mut);font-size:.88rem}
+.src{font-size:.8rem;color:var(--mut);margin-top:6px}.src code{font-size:.78rem}
+code{background:#eef3fa;padding:1px 5px;border-radius:4px}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:end}
+label{display:flex;flex-direction:column;font-size:.82rem;color:var(--mut);gap:3px}
+input,select{font:inherit;padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:#fff;min-width:110px}
+button.primary{background:var(--blue);color:#fff;border:0;border-radius:6px;padding:8px 16px;font:inherit;font-weight:600;cursor:pointer}
+table{border-collapse:collapse;width:100%;font-size:.85rem;background:#fff}
+th,td{border:1px solid var(--line);padding:5px 8px;text-align:right}th{background:#eef3fa}
+th:first-child,td:first-child{text-align:left}
+.tw{overflow-x:auto;max-height:340px;overflow-y:auto}
+tr.sel td{background:#e6f0fb}tbody tr{cursor:pointer}
+.bad{color:var(--red);font-weight:600}.good{color:var(--green);font-weight:600}
+.alert{border-left:4px solid var(--red);background:#fdf0ef}.okbox{border-left:4px solid var(--green);background:#eef8f2}
+.note{border-left:4px solid var(--blue);background:#eef4fb}
+.warnbox{border-left:4px solid var(--or);background:#fff4e5}
+svg{width:100%;height:auto;display:block}svg text{font:11px system-ui,sans-serif;fill:#3b4656}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:.82rem;color:var(--mut)}.legend i{display:inline-block;width:14px;height:3px;vertical-align:middle;margin-right:5px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:720px){.grid2{grid-template-columns:1fr}header h1{font-size:1.4rem}}
+ul.limits li{margin:6px 0}
+footer{padding:20px 0 40px;color:var(--mut);font-size:.85rem}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}.chips button{border:1px solid var(--line);background:#fff;border-radius:16px;padding:4px 10px;font:inherit;font-size:.82rem;cursor:pointer}
+.chips button[aria-pressed=true]{background:var(--navy);color:#fff;border-color:var(--navy)}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:middle}
+tbody tr{cursor:default}
+</style></head><body>
+<header><div class="wrap">
+<h1>navwatch</h1>
+<p>GPS and Galileo broadcast orbits and clocks checked against precise products every 5 minutes. Version 0.3.0.
+Every number on this page is read from <code style="color:#12304f">results/</code>.</p>
+<nav class="tabs" role="tablist">
+<button data-tab="t1" aria-selected="true">Event log</button>
+<button data-tab="t2" aria-selected="false">Expired messages</button>
+<button data-tab="t3" aria-selected="false">Sensitivity</button>
+<button data-tab="t4" aria-selected="false">Try the detector</button>
+<button data-tab="t5" aria-selected="false">Limits</button>
+</nav></div></header>
+<main class="wrap">
+<div class="banner" id="status"></div>
+
+<section class="panel active" id="t1">
+<h2>Event log</h2>
+<div class="kpis" id="ev-kpis"></div>
+<p class="src" id="ev-run"></p>
+<div class="chips" id="ev-chips"></div>
+<div class="card" id="ev-chart"></div>
+<p id="ev-count" class="src"></p><div class="tw" id="ev-table"></div>
+<p class="src">Groups from <code>scripts/review_events.py</code>. Max message age in red: past the fit interval.</p>
+</section>
+
+<section class="panel" id="t2">
+<h2>How fast an expired GPS message goes wrong</h2>
+<p>Every healthy GPS message of 28 April 2021 (eight satellites) compared with the CODE final orbit at every age.
+A GPS message is valid within 2 h of its reference time; v0.1.0 used messages up to 4 h after it.</p>
+<div class="card" id="age-chart"></div>
+<div class="grid2"><div class="tw" id="age-table"></div><div><div class="card note" id="past-list"></div></div></div>
+<h3>Selection rules over the same six hours</h3><div class="tw" id="sel-table"></div>
+</section>
+
+<section class="panel" id="t3">
+<h2>Sensitivity: injected clock faults</h2>
+<p>Synthetic faults (2 h long) added to the real residuals of the first 31 test days.</p>
+<div class="card" id="inj-chart"></div><div class="tw" id="inj-table"></div>
+</section>
+
+<section class="panel" id="t4">
+<h2>Try the detector</h2>
+<p>Synthetic residuals drawn from the calibrated noise level, one injected fault, and the detector's rules, run in
+your browser.</p>
+<div class="card"><div class="row">
+<label>System<select id="dm-sys"><option value="G">GPS</option><option value="E">Galileo</option></select></label>
+<label>Fault<select id="dm-kind"><option value="step">step</option><option value="ramp">ramp over 30 min</option><option value="spikes">two single spikes across a data gap</option></select></label>
+<label>Size (m)<input id="dm-mag" type="number" min="0" max="20" step="0.5" value="2.5"></label>
+<label>Duration (h)<input id="dm-dur" type="number" min="0.1" max="6" step="0.1" value="2"></label>
+<label>Persistence rule<select id="dm-rule"><option value="v0.2">v0.2.0 (consecutive in time)</option><option value="v0.1">v0.1.0 (consecutive rows)</option></select></label>
+<label>Noise seed<input id="dm-seed" type="number" min="1" max="999" step="1" value="1"></label>
+<label style="flex-direction:row;align-items:center;gap:6px"><input id="dm-gap" type="checkbox" style="min-width:0">data gap 3.5 to 4.5 h</label>
+</div><p class="src" id="dm-proto"></p></div>
+<div class="card" id="dm-chart"></div><div id="dm-out"></div>
+</section>
+
+<section class="panel" id="t5">
+<h2>Limits and open questions</h2>
+<h3>Reading the numbers</h3><ul class="limits" id="lim-review"></ul>
+<h3>Limits (README, as written)</h3><ul class="limits" id="lim-readme"></ul>
+</section>
+</main>
+<footer><div class="wrap">navwatch v0.3.0. MIT licence. Built by <code>dashboard/build_static.py</code>.</div></footer>
+<script>/* Port of navwatch.detect (flag_epochs + events) for one satellite, and of the synthetic series in
+ * dashboard/data.py. tests/test_dashboard.py runs both in Node and compares them with the Python code. */
+(function (root) {
+  "use strict";
+  function mulberry32(seed) {
+    let a = seed >>> 0;
+    return function () {
+      a = (a + 0x6D2B79F5) >>> 0;
+      let t = a;
+      t = Math.imul(t ^ (t >>> 15), t | 1) >>> 0;
+      t = (t ^ ((t + (Math.imul(t ^ (t >>> 7), t | 61) >>> 0)) >>> 0)) >>> 0;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+  // cal = {median, sigma}; returns {minutes, sisre}
+  function synthetic(cal, o) {
+    const n = Math.floor(o.hours * 12), rnd = mulberry32(o.seed), vals = [];
+    for (let i = 0; i < n; i++) {
+      const u1 = Math.max(rnd(), 1e-12), u2 = rnd();
+      const z = Math.sqrt(-2 * Math.log(u1)) * Math.cos(2 * Math.PI * u2), t = i / 12;
+      let f = 0;
+      if (o.kind === "spikes") {
+        if (o.gap && (i === Math.floor(o.gap[0] * 12) - 1 || i === Math.floor(o.gap[1] * 12))) f = o.fault;
+      } else if (t >= o.start && t < o.start + o.dur) {
+        f = o.kind === "step" ? o.fault : o.fault * Math.min(1, (i - Math.floor(o.start * 12) + 1) / 6);
+      }
+      vals.push(Math.abs(cal.median + cal.sigma * z + f));
+    }
+    const minutes = [], sisre = [];
+    for (let i = 0; i < n; i++) {
+      if (o.gap && i / 12 >= o.gap[0] && i / 12 < o.gap[1]) continue;
+      minutes.push(i * 5); sisre.push(vals[i]);
+    }
+    return { minutes, sisre };
+  }
+  // p = {min_epochs, gap_epochs, epoch_s, contiguous}
+  function detect(minutes, sisre, thr, p) {
+    const n = sisre.length, over = sisre.map(v => v > thr), seg = new Array(n);
+    let s = 0;
+    for (let i = 0; i < n; i++) {
+      if (i > 0 && p.contiguous && (minutes[i] - minutes[i - 1]) * 60 > 1.5 * p.epoch_s) s++;
+      seg[i] = s;
+    }
+    const pers = new Array(n).fill(false);
+    for (let i = p.min_epochs - 1; i < n; i++) {
+      let ok = true;
+      for (let k = 0; k < p.min_epochs; k++) if (!over[i - k] || seg[i - k] !== seg[i]) { ok = false; break; }
+      pers[i] = ok;
+    }
+    const alarm = pers.slice();
+    for (let i = 0; i < n; i++) for (let k = 1; k < p.min_epochs; k++) if (i + k < n && seg[i + k] === seg[i] && pers[i + k]) alarm[i] = true;
+    for (let i = 0; i < n; i++) alarm[i] = alarm[i] && over[i];
+    const events = []; let cur = null;
+    for (let i = 0; i < n; i++) {
+      if (!alarm[i]) continue;
+      if (cur && (minutes[i] - cur.end) * 60 / p.epoch_s > p.gap_epochs + 1) { events.push(cur); cur = null; }
+      if (!cur) cur = { start: minutes[i], end: minutes[i], epochs: 0, peak: 0 };
+      cur.end = minutes[i]; cur.epochs++; cur.peak = Math.max(cur.peak, sisre[i]);
+    }
+    if (cur) events.push(cur);
+    events.forEach(e => { e.peak = Math.round(e.peak * 100) / 100; });
+    return { alarm, events };
+  }
+  const api = { mulberry32, synthetic, detect };
+  if (typeof module !== "undefined" && module.exports) module.exports = api; else root.NWDetect = api;
+})(this);
+</script>
+<script>window.DATA = {"version":"0.3.0","status":"The results below were re-run with the corrected message selection (ICD rule: a GPS message is used only within its fit interval). v0.1.0 had kept using a GPS message up to 4 h after its reference time, 2 h past the end of its fit interval. That produced 50 of the 95 events of the first run (including 47 of the 50 cluster events of 4 to 5 September). With the corrected rule the 2024 test period has 31 events, and the September cluster is gone. The v0.1.0 numbers are kept in the section \"The v0.1.0 run and its review\" and in `results_v010/`. See CHANGELOG.md.","overview":{"events":{"value":31,"source":"results/summary.json","path":"events"},"epochs":{"value":2241763,"source":"results/summary.json","path":"test_epochs"},"days":{"value":139,"source":"results/summary.json","path":"test_days_count"},"sats":{"value":56,"source":"results/summary.json","path":"satellites"},"test_days":{"value":"2024-05-15..2024-09-30","source":"results/summary.json","path":"test_days"},"ref_days":{"value":"2024-05-01..2024-05-14","source":"results/summary.json","path":"reference_days"},"run_version":{"value":"0.2.0","source":"results/summary.json","path":"version (absent = 0.1.0)"},"selection":{"value":"icd","source":"results/summary.json","path":"selection (absent = legacy, the v0.1.0 rule)"},"calibration":{"E":{"median":{"value":0.07908105487422265,"source":"results/summary.json","path":"calibration.E.median"},"sigma":{"value":0.05116334741009404,"source":"results/summary.json","path":"calibration.E.sigma"}},"G":{"median":{"value":0.22419422720485943,"source":"results/summary.json","path":"calibration.G.median"},"sigma":{"value":0.13034539311305995,"source":"results/summary.json","path":"calibration.G.sigma"}}},"thresholds":{"E":{"value":2.0,"source":"results/summary.json","path":"thresholds_m.E"},"G":{"value":2.0,"source":"results/summary.json","path":"thresholds_m.G"}}},"review":{"groups":[{"group":"matches a GPS NANU","short":"NANU","n":{"value":11,"source":"results/review_summary.json","path":"groups['matches a GPS NANU']"}},{"group":"Galileo E14/E18 (declared not usable)","short":"E14/E18","n":{"value":11,"source":"results/review_summary.json","path":"groups['Galileo E14/E18 (declared not usable)']"}},{"group":"message past its validity (v0.1.0 selection artefact, most likely)","short":"Expired message","n":{"value":0,"source":"results/review_summary.json","path":"groups['message past its validity (v0.1.0 selection artefact, most likely)']"}},{"group":"constellation cluster, message within validity","short":"Cluster (valid msg)","n":{"value":0,"source":"results/review_summary.json","path":"groups['constellation cluster, message within validity']"}},{"group":"unexplained single satellite","short":"Unexplained","n":{"value":9,"source":"results/review_summary.json","path":"groups['unexplained single satellite']"}},{"group":"G03 noise tail","short":"G03 noise","n":{"value":0,"source":"results/review_summary.json","path":"groups['G03 noise tail']"}}],"total":{"value":31,"source":"results/review_summary.json","path":"events"},"past":{"value":0,"source":"results/review_summary.json","path":"past_validity"},"past_cluster":{"value":0,"source":"results/review_summary.json","path":"past_validity_in_cluster"},"past_single":{"value":[],"source":"results/review_summary.json","path":"past_validity_single_list"},"rule":{"value":"GPS max_age_h > 2.0 h, Galileo > 4.0 h","source":"results/review_summary.json","path":"rule"}},"events":{"rows":[{"sat":"G17","start":"2024-05-17 00:00:00","end":"2024-05-17 05:55:00","epochs":72,"peak_sisre_m":7.2,"peak_clock_m":7.2,"peak_orbit_m":1.04,"health_flag_set":true,"max_age_h":0.42,"reference":"NANU 2024022 (unusable)","cluster":false,"message_past_validity":false,"review_group":"matches a GPS NANU","short":"NANU"},{"sat":"E14","start":"2024-05-19 12:50:00","end":"2024-05-19 12:55:00","epochs":2,"peak_sisre_m":3.55,"peak_clock_m":0.13,"peak_orbit_m":10.81,"health_flag_set":true,"max_age_h":2.25,"reference":"declared not usable by the Galileo service (NAGU 2021008)","cluster":false,"message_past_validity":false,"review_group":"Galileo E14/E18 (declared not usable)","short":"E14/E18"},{"sat":"E18","start":"2024-05-22 10:00:00","end":"2024-05-22 10:20:00","epochs":5,"peak_sisre_m":6.82,"peak_clock_m":0.46,"peak_orbit_m":20.94,"health_flag_set":true,"max_age_h":2.5,"reference":"declared not usable by the Galileo service (NAGU 2021008)","cluster":false,"message_past_validity":false,"review_group":"Galileo E14/E18 (declared not usable)","short":"E14/E18"},{"sat":"G07","start":"2024-05-27 00:00:00","end":"2024-05-27 17:25:00","epochs":210,"peak_sisre_m":34263.21,"peak_clock_m":34262.98,"peak_orbit_m":3.53,"health_flag_set":true,"max_age_h":0.0,"reference":"NANU 2024030 (unusable)","cluster":false,"message_past_validity":false,"review_group":"matches a GPS NANU","short":"NANU"},{"sat":"G07","start":"2024-05-27 20:05:00","end":"2024-05-28 18:00:00","epochs":265,"peak_sisre_m":37.77,"peak_clock_m":37.97,"peak_orbit_m":3.92,"health_flag_set":true,"max_age_h":0.0,"reference":"NANU 2024030 (unusable)","cluster":false,"message_past_validity":false,"review_group":"matches a GPS NANU","short":"NANU"},{"sat":"G07","start":"2024-05-28 20:20:00","end":"2024-05-29 18:50:00","epochs":272,"peak_sisre_m":29.11,"peak_clock_m":29.51,"peak_orbit_m":6.57,"health_flag_set":true,"max_age_h":0.0,"reference":"NANU 2024030 (unusable)","cluster":false,"message_past_validity":false,"review_group":"matches a GPS NANU","short":"NANU"},{"sat":"G07","start":"2024-05-30 11:30:00","end":"2024-05-30 19:20:00","epochs":95,"peak_sisre_m":4.23,"peak_clock_m":4.28,"peak_orbit_m":2.11,"health_flag_set":true,"max_age_h":0.0,"reference":"NANU 2024030 (unusable)","cluster":false,"message_past_validity":false,"review_group":"matches a GPS NANU","short":"NANU"},{"sat":"G07","start":"2024-05-31 11:40:00","end":"2024-05-31 19:35:00","epochs":96,"peak_sisre_m":4.39,"peak_clock_m":4.41,"peak_orbit_m":1.89,"health_flag_set":true,"max_age_h":0.0,"reference":"NANU 2024030 (unusable)","cluster":false,"message_past_validity":false,"review_group":"matches a GPS NANU","short":"NANU"},{"sat":"G07","start":"2024-06-01 08:55:00","end":"2024-06-01 18:40:00","epochs":118,"peak_sisre_m":4.95,"peak_clock_m":4.96,"peak_orbit_m":2.61,"health_flag_set":true,"max_age_h":0.0,"reference":"NANU 2024030 (unusable)","cluster":false,"message_past_validity":false,"review_group":"matches a GPS NANU","short":"NANU"},{"sat":"G07","start":"2024-06-02 10:05:00","end":"2024-06-02 19:05:00","epochs":109,"peak_sisre_m":3.72,"peak_clock_m":3.83,"peak_orbit_m":3.14,"health_flag_set":true,"max_age_h":0.0,"reference":"NANU 2024030 (unusable)","cluster":false,"message_past_validity":false,"review_group":"matches a GPS NANU","short":"NANU"},{"sat":"G20","start":"2024-06-03 16:40:00","end":"2024-06-03 16:50:00","epochs":3,"peak_sisre_m":2.31,"peak_clock_m":2.52,"peak_orbit_m":1.2,"health_flag_set":false,"max_age_h":-1.16,"reference":"no matching notice found","cluster":false,"message_past_validity":false,"review_group":"unexplained single satellite","short":"Unexplained"},{"sat":"G07","start":"2024-06-03 16:45:00","end":"2024-06-03 18:50:00","epochs":26,"peak_sisre_m":2.41,"peak_clock_m":2.38,"peak_orbit_m":2.21,"health_flag_set":true,"max_age_h":0.0,"reference":"NANU 2024030 (unusable)","cluster":false,"message_past_validity":false,"review_group":"matches a GPS NANU","short":"NANU"},{"sat":"G20","start":"2024-06-03 18:05:00","end":"2024-06-03 20:00:00","epochs":24,"peak_sisre_m":4.39,"peak_clock_m":4.87,"peak_orbit_m":3.8,"health_flag_set":false,"max_age_h":0.01,"reference":"no matching notice found","cluster":false,"message_past_validity":false,"review_group":"unexplained single satellite","short":"Unexplained"},{"sat":"E18","start":"2024-06-14 10:45:00","end":"2024-06-15 09:30:00","epochs":275,"peak_sisre_m":89.56,"peak_clock_m":89.9,"peak_orbit_m":0.87,"health_flag_set":true,"max_age_h":1.33,"reference":"declared not usable by the Galileo service (NAGU 2021008)","cluster":false,"message_past_validity":false,"review_group":"Galileo E14/E18 (declared not usable)","short":"E14/E18"},{"sat":"E14","start":"2024-06-18 04:05:00","end":"2024-06-18 04:35:00","epochs":7,"peak_sisre_m":8.9,"peak_clock_m":0.34,"peak_orbit_m":46.21,"health_flag_set":true,"max_age_h":2.92,"reference":"declared not usable by the Galileo service (NAGU 2021008)","cluster":false,"message_past_validity":false,"review_group":"Galileo E14/E18 (declared not usable)","short":"E14/E18"},{"sat":"E14","start":"2024-07-18 18:55:00","end":"2024-07-18 19:00:00","epochs":2,"peak_sisre_m":3.26,"peak_clock_m":0.32,"peak_orbit_m":10.31,"health_flag_set":true,"max_age_h":2.17,"reference":"declared not usable by the Galileo service (NAGU 2021008)","cluster":false,"message_past_validity":false,"review_group":"Galileo E14/E18 (declared not usable)","short":"E14/E18"},{"sat":"E18","start":"2024-07-18 19:15:00","end":"2024-07-18 19:30:00","epochs":4,"peak_sisre_m":4.75,"peak_clock_m":0.35,"peak_orbit_m":4.49,"health_flag_set":true,"max_age_h":2.67,"reference":"declared not usable by the Galileo service (NAGU 2021008)","cluster":false,"message_past_validity":false,"review_group":"Galileo E14/E18 (declared not usable)","short":"E14/E18"},{"sat":"E12","start":"2024-07-21 17:50:00","end":"2024-07-21 23:55:00","epochs":74,"peak_sisre_m":29.79,"peak_clock_m":29.63,"peak_orbit_m":0.45,"health_flag_set":false,"max_age_h":1.25,"reference":"no matching notice found","cluster":false,"message_past_validity":false,"review_group":"unexplained single satellite","short":"Unexplained"},{"sat":"E14","start":"2024-07-27 14:40:00","end":"2024-07-27 15:10:00","epochs":7,"peak_sisre_m":7.97,"peak_clock_m":0.33,"peak_orbit_m":20.78,"health_flag_set":true,"max_age_h":3.0,"reference":"declared not usable by the Galileo service (NAGU 2021008)","cluster":false,"message_past_validity":false,"review_group":"Galileo E14/E18 (declared not usable)","short":"E14/E18"},{"sat":"E18","start":"2024-08-02 07:45:00","end":"2024-08-02 11:45:00","epochs":46,"peak_sisre_m":16.37,"peak_clock_m":16.19,"peak_orbit_m":0.34,"health_flag_set":true,"max_age_h":1.83,"reference":"declared not usable by the Galileo service (NAGU 2021008)","cluster":false,"message_past_validity":false,"review_group":"Galileo E14/E18 (declared not usable)","short":"E14/E18"},{"sat":"G21","start":"2024-08-10 18:05:00","end":"2024-08-10 19:00:00","epochs":12,"peak_sisre_m":3.68,"peak_clock_m":3.67,"peak_orbit_m":0.45,"health_flag_set":false,"max_age_h":-1.0,"reference":"no matching notice found","cluster":false,"message_past_validity":false,"review_group":"unexplained single satellite","short":"Unexplained"},{"sat":"G21","start":"2024-08-10 19:25:00","end":"2024-08-10 21:30:00","epochs":24,"peak_sisre_m":4.24,"peak_clock_m":5.44,"peak_orbit_m":3.5,"health_flag_set":false,"max_age_h":0.01,"reference":"no matching notice found","cluster":false,"message_past_validity":false,"review_group":"unexplained single satellite","short":"Unexplained"},{"sat":"G29","start":"2024-08-15 23:00:00","end":"2024-08-16 00:00:00","epochs":13,"peak_sisre_m":99.9,"peak_clock_m":99.9,"peak_orbit_m":0.7,"health_flag_set":true,"max_age_h":0.0,"reference":"NANU 2024040 (forecast outage summary)","cluster":false,"message_past_validity":false,"review_group":"matches a GPS NANU","short":"NANU"},{"sat":"G15","start":"2024-08-21 16:50:00","end":"2024-08-21 18:00:00","epochs":15,"peak_sisre_m":4.06,"peak_clock_m":0.64,"peak_orbit_m":20.44,"health_flag_set":false,"max_age_h":2.0,"reference":"no matching notice found","cluster":false,"message_past_validity":false,"review_group":"unexplained single satellite","short":"Unexplained"},{"sat":"E18","start":"2024-08-22 14:00:00","end":"2024-08-22 14:20:00","epochs":5,"peak_sisre_m":10.47,"peak_clock_m":0.22,"peak_orbit_m":10.79,"health_flag_set":true,"max_age_h":2.33,"reference":"declared not usable by the Galileo service (NAGU 2021008)","cluster":false,"message_past_validity":false,"review_group":"Galileo E14/E18 (declared not usable)","short":"E14/E18"},{"sat":"G03","start":"2024-09-04 17:10:00","end":"2024-09-04 17:20:00","epochs":3,"peak_sisre_m":2.34,"peak_clock_m":1.53,"peak_orbit_m":4.0,"health_flag_set":false,"max_age_h":-1.67,"reference":"no matching notice found","cluster":false,"message_past_validity":false,"review_group":"unexplained single satellite","short":"Unexplained"},{"sat":"G03","start":"2024-09-04 19:30:00","end":"2024-09-04 19:45:00","epochs":4,"peak_sisre_m":2.09,"peak_clock_m":1.51,"peak_orbit_m":1.39,"health_flag_set":false,"max_age_h":0.75,"reference":"no matching notice found","cluster":false,"message_past_validity":false,"review_group":"unexplained single satellite","short":"Unexplained"},{"sat":"G21","start":"2024-09-04 19:30:00","end":"2024-09-04 19:55:00","epochs":6,"peak_sisre_m":2.29,"peak_clock_m":0.45,"peak_orbit_m":1.89,"health_flag_set":false,"max_age_h":0.92,"reference":"no matching notice found","cluster":false,"message_past_validity":false,"review_group":"unexplained single satellite","short":"Unexplained"},{"sat":"E18","start":"2024-09-08 08:00:00","end":"2024-09-08 08:25:00","epochs":6,"peak_sisre_m":11.64,"peak_clock_m":0.05,"peak_orbit_m":12.37,"health_flag_set":true,"max_age_h":2.58,"reference":"declared not usable by the Galileo service (NAGU 2021008)","cluster":false,"message_past_validity":false,"review_group":"Galileo E14/E18 (declared not usable)","short":"E14/E18"},{"sat":"E14","start":"2024-09-18 08:50:00","end":"2024-09-18 09:05:00","epochs":4,"peak_sisre_m":5.5,"peak_clock_m":0.6,"peak_orbit_m":13.43,"health_flag_set":true,"max_age_h":2.42,"reference":"declared not usable by the Galileo service (NAGU 2021008)","cluster":false,"message_past_validity":false,"review_group":"Galileo E14/E18 (declared not usable)","short":"E14/E18"},{"sat":"G17","start":"2024-09-18 23:40:00","end":"2024-09-19 00:00:00","epochs":5,"peak_sisre_m":67.57,"peak_clock_m":67.75,"peak_orbit_m":0.66,"health_flag_set":true,"max_age_h":0.0,"reference":"NANU 2024044 (forecast outage summary)","cluster":false,"message_past_validity":false,"review_group":"matches a GPS NANU","short":"NANU"}],"source":"results/events_review.csv"},"injection":{"rows":[{"n":392,"detected":2,"prob":0.0051020408163265,"median_delay_min":0.0,"p90_delay_min":0.0,"kind":"step","magnitude_m":0.5},{"n":392,"detected":2,"prob":0.0051020408163265,"median_delay_min":0.0,"p90_delay_min":0.0,"kind":"step","magnitude_m":1.0},{"n":392,"detected":283,"prob":0.7219387755102041,"median_delay_min":0.0,"p90_delay_min":55.0,"kind":"step","magnitude_m":2.0},{"n":392,"detected":391,"prob":0.9974489795918368,"median_delay_min":0.0,"p90_delay_min":0.0,"kind":"step","magnitude_m":3.0},{"n":392,"detected":391,"prob":0.9974489795918368,"median_delay_min":0.0,"p90_delay_min":0.0,"kind":"step","magnitude_m":5.0},{"n":392,"detected":392,"prob":1.0,"median_delay_min":0.0,"p90_delay_min":0.0,"kind":"step","magnitude_m":10.0},{"n":392,"detected":392,"prob":1.0,"median_delay_min":0.0,"p90_delay_min":0.0,"kind":"step","magnitude_m":20.0},{"n":392,"detected":2,"prob":0.0051020408163265,"median_delay_min":0.0,"p90_delay_min":0.0,"kind":"ramp","magnitude_m":0.5},{"n":392,"detected":2,"prob":0.0051020408163265,"median_delay_min":0.0,"p90_delay_min":0.0,"kind":"ramp","magnitude_m":1.0},{"n":392,"detected":275,"prob":0.701530612244898,"median_delay_min":25.0,"p90_delay_min":80.0,"kind":"ramp","magnitude_m":2.0},{"n":392,"detected":392,"prob":1.0,"median_delay_min":15.0,"p90_delay_min":20.0,"kind":"ramp","magnitude_m":3.0},{"n":392,"detected":392,"prob":1.0,"median_delay_min":10.0,"p90_delay_min":10.0,"kind":"ramp","magnitude_m":5.0},{"n":392,"detected":392,"prob":1.0,"median_delay_min":5.0,"p90_delay_min":5.0,"kind":"ramp","magnitude_m":10.0},{"n":392,"detected":392,"prob":1.0,"median_delay_min":0.0,"p90_delay_min":0.0,"kind":"ramp","magnitude_m":20.0}],"source":"results/injection_sweep.csv"},"age":{"rows":[{"hour_bin":-6,"n":12,"median":258.4,"p95":324.818,"max":332.09,"inside_fit_interval":false},{"hour_bin":-5,"n":12,"median":115.748,"p95":168.802,"max":175.254,"inside_fit_interval":false},{"hour_bin":-4,"n":108,"median":20.549,"p95":49.769,"max":62.857,"inside_fit_interval":false},{"hour_bin":-3,"n":108,"median":3.999,"p95":11.882,"max":20.182,"inside_fit_interval":false},{"hour_bin":-2,"n":216,"median":1.688,"p95":2.196,"max":2.479,"inside_fit_interval":true},{"hour_bin":-1,"n":216,"median":1.656,"p95":2.165,"max":2.59,"inside_fit_interval":true},{"hour_bin":0,"n":313,"median":1.768,"p95":2.552,"max":3.233,"inside_fit_interval":true},{"hour_bin":1,"n":312,"median":1.708,"p95":2.367,"max":3.601,"inside_fit_interval":true},{"hour_bin":2,"n":224,"median":2.962,"p95":10.728,"max":21.031,"inside_fit_interval":false},{"hour_bin":3,"n":216,"median":14.387,"p95":44.219,"max":67.789,"inside_fit_interval":false},{"hour_bin":4,"n":117,"median":25.063,"p95":92.981,"max":124.402,"inside_fit_interval":false},{"hour_bin":5,"n":108,"median":46.133,"p95":188.052,"max":245.251,"inside_fit_interval":false},{"hour_bin":6,"n":9,"median":63.649,"p95":212.512,"max":256.301,"inside_fit_interval":false}],"source":"results/age_curve.csv","selection":{"value":{"icd":{"epochs":583,"age_h_min":-1.92,"age_h_max":2.0,"epochs_beyond_validity":0,"err_3d_median_m":1.677,"err_3d_max_m":2.6},"legacy":{"epochs":584,"age_h_min":0.0,"age_h_max":2.0,"epochs_beyond_validity":1,"err_3d_median_m":1.745,"err_3d_max_m":3.601}},"source":"results/selection_check.json","path":"rules"},"data":{"value":"brdc1180_8sats.21n + cod_2021118_18h_8sats.sp3 (tests/fixtures/SOURCES.md)","source":"results/selection_check.json","path":"data"}},"protocol":{"value":{"k_sigma":8.0,"floor_m":2.0,"min_epochs":2,"gap_epochs":3,"epoch_s":300,"contiguous":true},"source":"src/navwatch/detect.py","path":"PROTOCOL"},"review_notes":["The event list, noise levels and injection sweep shown here are the current run in `results/` (ICD message selection). The v0.1.0 run is kept in `results_v010/`.","\"Expired message\" is a classification from the message age recorded in each event. With the ICD rule no event falls in that group; the group stays in the table so the first run can be compared.","The age-versus-error curve is from six hours of 2021 data for eight GPS satellites. It shows the size of the effect, not its statistics for 2024.","The detector demo uses synthetic residuals drawn from the calibrated noise level. Real residuals have satellite-specific noise and correlated orbit errors."],"limits":["Precise products are the reference, not ground truth. Final products come out about two weeks after the fact, so this is an audit tool; the scheduled near-real-time job (rapid products, 3-hourly) has about a day of delay.","The ICD selection was validated on GPS data only (six hours, eight satellites in `tests/fixtures`) plus the 2024 and 2025 runs. The Galileo rule (use until 4 h after toe, never before transmission) follows the Galileo OS SIS ICD.","Three precise sources (ESA, GFZ, IGS) and two periods (2024 and 2025). Small GPS events of 2 to 4 m have no notice and are not proven to be faults.","By default the radial offset is removed per satellite from the reference window. The ANTEX variant (z offset only) gives the same 2024 events, with a 0.19 m Galileo gap.","Frozen before data: the detector settings and the 2025 run. Post-hoc: the persistence rule (contiguous epochs), the corrected selection rule, the per-satellite threshold, and the late G21 calibration.","A first version also had a CUSUM drift rule. It alarmed on ordinary clock behaviour in the test period and was removed after seeing test output, so the settings are not a clean pre-registration in the strict sense.","A trial on the July 2019 Galileo outage could not be completed: the precise products carry no Galileo orbits for most of that week.","The 2020 to 2023 history uses one window per year, and the step between 2023 and 2024 is unexplained.","Notice matching uses a plus or minus 3 hour window around NANU outage times; Galileo notices come from the GSC NAGU archive (`results/galileo_nagu.csv`). E12 (2024) and E11 (2025) have no NAGU.","Position-error numbers for Cairo are worst cases for a single bad range without receiver-side exclusion."]};</script>
+<script>/* Static dashboard: results from window.DATA (filled by dashboard/build_static.py from results/ through
+ * dashboard/data.py) and a live detector demo (dashboard/static/detect.js, checked against Python). */
+(function () {
+  "use strict";
+  const D = window.DATA, NW = window.NWDetect;
+  const GC = { "NANU": "#1f5fa8", "E14/E18": "#7a8696", "Expired message": "#d95f02", "Cluster (valid msg)": "#e6a23c",
+               "Unexplained": "#b42318", "G03 noise": "#1a7f4b" };
+  const $ = s => document.querySelector(s);
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const md = s => esc(s).replace(/`([^`]+)`/g, "<code>$1<\/code>").replace(/\*\*([^*]+)\*\*/g, "<b>$1<\/b>");
+  const fx = (v, d) => v == null ? "n/a" : Number(v).toFixed(d);
+  const big = v => Number(v).toLocaleString("en-US");
+  const src = (...items) => { const seen = []; items.forEach(it => { const l = typeof it === "string" ? `<code>${esc(it)}<\/code>` : `<code>${esc(it.source)}<\/code> → <code>${esc(it.path)}<\/code>`; if (!seen.includes(l)) seen.push(l); }); return `<div class="src">Source: ${seen.join("; ")}<\/div>`; };
+  function scale(d0, d1, r0, r1, log) {
+    const f = log ? Math.log10 : x => x, a = f(d0), b = f(d1), s = v => r0 + (f(v) - a) / (b - a) * (r1 - r0);
+    s.ticks = () => { if (log) { const t = []; for (let e = Math.ceil(a); e <= Math.floor(b); e++) t.push(10 ** e); return t; }
+      const span = d1 - d0, s0 = 10 ** Math.floor(Math.log10(span / 5)), st = [1, 2, 5, 10].map(k => k * s0).find(k => span / k <= 6), t = []; for (let v = Math.ceil(d0 / st) * st; v <= d1 + 1e-9; v += st) t.push(+v.toFixed(6)); return t; };
+    return s;
+  }
+  const tick = t => t >= 1000 ? (t / 1000) + "k" : Number.isInteger(t) ? String(t) : String(+t.toPrecision(3));
+  function frame(w, h, m, xs, ys, xl, yl, xt) {
+    let g = `<svg viewBox="0 0 ${w} ${h}" role="img">`;
+    ys.ticks().forEach(t => { const y = ys(t); g += `<line x1="${m.l}" x2="${w - m.r}" y1="${y}" y2="${y}" stroke="#e7edf4"/><text x="${m.l - 6}" y="${y + 4}" text-anchor="end">${tick(t)}<\/text>`; });
+    (xt || xs.ticks().map(t => [t, tick(t)])).forEach(([t, l]) => { g += `<text x="${xs(t)}" y="${h - m.b + 16}" text-anchor="middle">${esc(l)}<\/text>`; });
+    g += `<line x1="${m.l}" x2="${w - m.r}" y1="${h - m.b}" y2="${h - m.b}" stroke="#9aa6b5"/><text x="${(m.l + w - m.r) / 2}" y="${h - 4}" text-anchor="middle">${esc(xl)}<\/text>`;
+    return g + `<text transform="translate(12 ${(m.t + h - m.b) / 2}) rotate(-90)" text-anchor="middle">${esc(yl)}<\/text>`;
+  }
+  const poly = (pts, c, w, dash) => `<polyline fill="none" stroke="${c}" stroke-width="${w}" ${dash ? `stroke-dasharray="${dash}"` : ""} points="${pts.map(p => p.join(",")).join(" ")}"/>`;
+  const legend = items => `<div class="legend">${items.map(([n, c]) => `<span><i style="background:${c}"><\/i>${esc(n)}<\/span>`).join("")}<\/div>`;
+  document.querySelectorAll("nav.tabs button").forEach(b => b.addEventListener("click", () => {
+    document.querySelectorAll("nav.tabs button").forEach(x => x.setAttribute("aria-selected", x === b));
+    document.querySelectorAll("section.panel").forEach(p => p.classList.toggle("active", p.id === b.dataset.tab));
+  }));
+  $("#status").innerHTML = md(D.status);
+
+  // ------------------------------------------------------------------ events
+  const O = D.overview, R = D.review, EV = D.events.rows;
+  $("#ev-kpis").innerHTML = [
+    [big(O.events.value), "events in the stored run", O.events],
+    [big(R.past.value), "used a GPS message past its fit interval", R.past],
+    [`${O.days.value} d · ${O.sats.value}`, "test days · satellites", O.days],
+    [big(O.epochs.value), "satellite epochs tested", O.epochs],
+  ].map(([v, l]) => `<div class="card kpi"><b>${esc(v)}<\/b><span>${esc(l)}<\/span><\/div>`).join("");
+  $("#ev-run").innerHTML = `Stored run: version <code>${esc(O.run_version.value)}<\/code>, message selection <code>${esc(O.selection.value)}<\/code>; test days ${esc(O.test_days.value)}, reference ${esc(O.ref_days.value)}. Thresholds: ` +
+    Object.entries(O.thresholds).map(([k, v]) => `${k === "G" ? "GPS" : "Galileo"} ${fx(v.value, 2)} m`).join(", ") + "." + src(O.run_version, O.selection, O.thresholds.G);
+  const active = new Set(R.groups.map(g => g.short));
+  $("#ev-chips").innerHTML = R.groups.map(g => `<button aria-pressed="true" data-g="${esc(g.short)}"><span class="dot" style="background:${GC[g.short]}"><\/span>${esc(g.short)} (${g.n.value})<\/button>`).join("");
+  document.querySelectorAll("#ev-chips button").forEach(b => b.addEventListener("click", () => {
+    const g = b.dataset.g; if (active.has(g)) active.delete(g); else active.add(g); b.setAttribute("aria-pressed", active.has(g)); drawEvents();
+  }));
+  function drawEvents() {
+    const rows = EV.filter(r => active.has(r.short)), w = 900, h = 330, m = { l: 56, r: 14, t: 12, b: 40 };
+    const t = s => Date.parse(s.replace(" ", "T") + "Z");
+    const all = EV.map(r => t(r.start)), t0 = Math.min(...all), t1 = Math.max(...all);
+    const xs = scale(t0 - 3 * 864e5, t1 + 3 * 864e5, m.l, w - m.r), ys = scale(1, 1e5, h - m.b, m.t, true);
+    const xt = []; for (let mo = 4; mo <= 9; mo++) { const d = Date.UTC(2024, mo, 1); if (d >= t0 - 3 * 864e5 && d <= t1 + 3 * 864e5) xt.push([d, new Date(d).toLocaleString("en", { month: "short", timeZone: "UTC" }) + " 2024"]); }
+    let g = frame(w, h, m, xs, ys, "event start (UTC)", "peak SISRE (m, log scale)", xt);
+    rows.forEach(r => { g += `<circle cx="${xs(t(r.start)).toFixed(1)}" cy="${ys(Math.max(1, r.peak_sisre_m)).toFixed(1)}" r="4.5" fill="${GC[r.short]}" fill-opacity=".75" stroke="#fff"><title>${esc(r.sat)} ${esc(r.start)}: ${fx(r.peak_sisre_m, 2)} m, message age up to ${fx(r.max_age_h, 2)} h (${esc(r.short)})<\/title><\/circle>`; });
+    $("#ev-chart").innerHTML = g + "<\/svg>" + src(D.events.source);
+    $("#ev-table").innerHTML = `<table><thead><tr><th>Satellite<\/th><th>Start (UTC)<\/th><th>Epochs<\/th><th>Peak SISRE (m)<\/th><th>Peak orbit (m)<\/th><th>Peak clock (m)<\/th><th>Max msg age (h)<\/th><th>Health flag<\/th><th>Group<\/th><th>Reference<\/th><\/tr><\/thead><tbody>` +
+      rows.map(r => `<tr><td>${esc(r.sat)}<\/td><td>${esc(r.start)}<\/td><td>${r.epochs}<\/td><td>${fx(r.peak_sisre_m, 2)}<\/td><td>${fx(r.peak_orbit_m, 2)}<\/td><td>${fx(r.peak_clock_m, 2)}<\/td><td class="${r.message_past_validity ? "bad" : ""}">${fx(r.max_age_h, 2)}<\/td><td>${r.health_flag_set ? "set" : "no"}<\/td><td><span class="dot" style="background:${GC[r.short]}"><\/span>${esc(r.short)}<\/td><td style="text-align:left">${esc(r.reference)}<\/td><\/tr>`).join("") + "<\/tbody><\/table>";
+    $("#ev-count").textContent = `${rows.length} of ${EV.length} events shown.`;
+  }
+  drawEvents();
+
+  // ------------------------------------------------------------------ expired messages
+  const A = D.age.rows;
+  (function () {
+    const w = 900, h = 340, m = { l: 56, r: 14, t: 14, b: 40 };
+    const xs = scale(-6, 7, m.l, w - m.r), ys = scale(1, 1000, h - m.b, m.t, true);
+    let g = frame(w, h, m, xs, ys, "hours since the message reference time (toe)", "3D orbit error (m, log scale)");
+    g += `<rect x="${xs(-2)}" y="${m.t}" width="${xs(2) - xs(-2)}" height="${h - m.b - m.t}" fill="#1a7f4b" fill-opacity=".08"/><text x="${xs(0)}" y="${m.t + 14}" text-anchor="middle" fill="#1a7f4b">fit interval<\/text>`;
+    g += `<rect x="${xs(3)}" y="${m.t}" width="${xs(4) - xs(3)}" height="${h - m.b - m.t}" fill="#d95f02" fill-opacity=".1"/><text x="${xs(3.5)}" y="${m.t + 14}" text-anchor="middle" fill="#d95f02">age of the ${R.past.value} events<\/text>`;
+    [["max", "#b42318", "4 3"], ["p95", "#d95f02", ""], ["median", "#1f5fa8", ""]].forEach(([k, c, dash]) => {
+      g += poly(A.map(r => [xs(r.hour_bin + 0.5).toFixed(1), ys(Math.max(1, r[k])).toFixed(1)]), c, 2.2, dash);
+      A.forEach(r => { g += `<circle cx="${xs(r.hour_bin + 0.5).toFixed(1)}" cy="${ys(Math.max(1, r[k])).toFixed(1)}" r="3" fill="${c}"><title>${r.hour_bin} to ${r.hour_bin + 1} h: ${k} ${fx(r[k], 1)} m (${r.n} epochs)<\/title><\/circle>`; });
+    });
+    $("#age-chart").innerHTML = g + "<\/svg>" + legend([["median", "#1f5fa8"], ["95th percentile", "#d95f02"], ["max", "#b42318"]]) + src(D.age.source, D.age.data);
+    $("#age-table").innerHTML = `<table><thead><tr><th>Hours since toe<\/th><th>Epochs<\/th><th>Median (m)<\/th><th>95th pct (m)<\/th><th>Max (m)<\/th><th>Inside fit interval<\/th><\/tr><\/thead><tbody>` +
+      A.map(r => `<tr><td>${r.hour_bin} to ${r.hour_bin + 1}<\/td><td>${r.n}<\/td><td>${fx(r.median, 1)}<\/td><td>${fx(r.p95, 1)}<\/td><td>${fx(r.max, 1)}<\/td><td class="${r.inside_fit_interval ? "good" : "bad"}">${r.inside_fit_interval ? "yes" : "no"}<\/td><\/tr>`).join("") + "<\/tbody><\/table>";
+    const S = D.age.selection.value;
+    $("#sel-table").innerHTML = `<table><thead><tr><th>Selection rule<\/th><th>Epochs<\/th><th>Message age (h)<\/th><th>Epochs past validity<\/th><th>Median 3D error (m)<\/th><th>Max 3D error (m)<\/th><\/tr><\/thead><tbody>` +
+      Object.entries(S).map(([k, v]) => `<tr><td>${k === "icd" ? "ICD (v0.2.0 default)" : "legacy (v0.1.0)"}<\/td><td>${v.epochs}<\/td><td>${fx(v.age_h_min, 2)} to ${fx(v.age_h_max, 2)}<\/td><td class="${v.epochs_beyond_validity ? "bad" : "good"}">${v.epochs_beyond_validity}<\/td><td>${fx(v.err_3d_median_m, 2)}<\/td><td>${fx(v.err_3d_max_m, 2)}<\/td><\/tr>`).join("") + "<\/tbody><\/table>" + src(D.age.selection);
+    const P = R.past_single.value;
+    $("#past-list").innerHTML = `${R.past.value} of ${R.total.value} events happened while a message past its fit interval was in use (rule: ${esc(R.rule.value)}); ${R.past_cluster.value} of them are in the 4 to 5 September cluster. The single-satellite ones:` +
+      `<ul>${P.map(p => `<li><b>${esc(p.sat)}<\/b> from ${esc(p.start)}: orbit error ${fx(p.peak_orbit_m, 1)} m, clock ${fx(p.peak_clock_m, 2)} m, message age ${fx(p.max_age_h, 2)} h<\/li>`).join("")}<\/ul>` + src(R.past, R.past_cluster, R.past_single);
+  })();
+
+  // ------------------------------------------------------------------ sensitivity
+  (function () {
+    const rows = D.injection.rows, w = 900, h = 320, m = { l: 56, r: 14, t: 14, b: 40 };
+    const mags = [...new Set(rows.map(r => r.magnitude_m))].sort((a, b) => a - b);
+    const xs = scale(Math.min(...mags), Math.max(...mags), m.l, w - m.r, true), ys = scale(0, 100, h - m.b, m.t);
+    let g = frame(w, h, m, xs, ys, "injected clock fault (m, log scale)", "faults detected (%)", mags.map(v => [v, String(v)]));
+    const thr = O.thresholds.G.value;
+    g += `<line x1="${xs(thr)}" x2="${xs(thr)}" y1="${m.t}" y2="${h - m.b}" stroke="#7a8696" stroke-dasharray="4 3"/><text x="${xs(thr) + 4}" y="${m.t + 12}">threshold<\/text>`;
+    [["step", "#1f5fa8"], ["ramp", "#d95f02"]].forEach(([k, c]) => {
+      const r = rows.filter(x => x.kind === k).sort((a, b) => a.magnitude_m - b.magnitude_m);
+      g += poly(r.map(x => [xs(x.magnitude_m).toFixed(1), ys(100 * x.prob).toFixed(1)]), c, 2.4);
+      r.forEach(x => { g += `<circle cx="${xs(x.magnitude_m).toFixed(1)}" cy="${ys(100 * x.prob).toFixed(1)}" r="3.5" fill="${c}"><title>${k} ${x.magnitude_m} m: ${fx(100 * x.prob, 1)}% of ${x.n}<\/title><\/circle>`; });
+    });
+    $("#inj-chart").innerHTML = g + "<\/svg>" + legend([["step", "#1f5fa8"], ["ramp over 30 min", "#d95f02"]]) + src(D.injection.source, O.thresholds.G);
+    $("#inj-table").innerHTML = `<table><thead><tr><th>Kind<\/th><th>Size (m)<\/th><th>Faults<\/th><th>Detected<\/th><th>Median delay (min)<\/th><th>90th pct delay (min)<\/th><\/tr><\/thead><tbody>` +
+      rows.map(x => `<tr><td>${esc(x.kind)}<\/td><td>${x.magnitude_m}<\/td><td>${x.n}<\/td><td>${fx(100 * x.prob, 1)}%<\/td><td>${fx(x.median_delay_min, 1)}<\/td><td>${fx(x.p90_delay_min, 1)}<\/td><\/tr>`).join("") + "<\/tbody><\/table>";
+  })();
+
+  // ------------------------------------------------------------------ detector demo
+  const P = D.protocol.value;
+  $("#dm-proto").innerHTML = `Detector settings: ${P.min_epochs} consecutive epochs over the threshold, alarms less than ${P.gap_epochs + 1} epochs apart merged, ${P.epoch_s / 60}-minute epochs.` + src(D.protocol);
+  function demo() {
+    const sys = $("#dm-sys").value, cal = { median: O.calibration[sys].median.value, sigma: O.calibration[sys].sigma.value };
+    const thr = O.thresholds[sys].value, kind = $("#dm-kind").value, gapOn = $("#dm-gap").checked || kind === "spikes";
+    const o = { hours: 12, fault: +$("#dm-mag").value, kind, start: 5, dur: +$("#dm-dur").value, gap: gapOn ? [3.5, 4.5] : null, seed: +$("#dm-seed").value };
+    if (kind === "spikes") o.gap = [4, 6];
+    const s = NW.synthetic(cal, o), pp = { ...P, contiguous: $("#dm-rule").value === "v0.2" }, r = NW.detect(s.minutes, s.sisre, thr, pp);
+    const w = 900, h = 300, m = { l: 50, r: 14, t: 14, b: 40 }, ymax = Math.max(thr * 1.5, ...s.sisre) * 1.08;
+    const xs = scale(0, 720, m.l, w - m.r), ys = scale(0, ymax, h - m.b, m.t);
+    let g = frame(w, h, m, xs, ys, "time (h)", "SISRE (m)", [0, 2, 4, 6, 8, 10, 12].map(v => [v * 60, String(v)]));
+    if (o.gap) g += `<rect x="${xs(o.gap[0] * 60)}" y="${m.t}" width="${xs(o.gap[1] * 60) - xs(o.gap[0] * 60)}" height="${h - m.b - m.t}" fill="#7a8696" fill-opacity=".12"/><text x="${xs((o.gap[0] + o.gap[1]) * 30)}" y="${m.t + 12}" text-anchor="middle">no data<\/text>`;
+    r.events.forEach(e => { g += `<rect x="${xs(e.start) - 3}" y="${m.t}" width="${xs(e.end) - xs(e.start) + 6}" height="${h - m.b - m.t}" fill="#b42318" fill-opacity=".12"/>`; });
+    g += `<line x1="${m.l}" x2="${w - m.r}" y1="${ys(thr)}" y2="${ys(thr)}" stroke="#b42318" stroke-dasharray="5 4"/><text x="${w - m.r - 4}" y="${ys(thr) - 5}" text-anchor="end" fill="#b42318">threshold ${fx(thr, 2)} m<\/text>`;
+    let segs = [[]]; s.minutes.forEach((t, i) => { if (i && t - s.minutes[i - 1] > 7.5) segs.push([]); segs[segs.length - 1].push([xs(t).toFixed(1), ys(s.sisre[i]).toFixed(1)]); });
+    segs.forEach(sg => { g += poly(sg, "#1f5fa8", 1.4); });
+    s.minutes.forEach((t, i) => { if (r.alarm[i]) g += `<circle cx="${xs(t).toFixed(1)}" cy="${ys(s.sisre[i]).toFixed(1)}" r="3" fill="#b42318"/>`; });
+    $("#dm-chart").innerHTML = g + "<\/svg>" + legend([["synthetic SISRE", "#1f5fa8"], ["alarm epochs / events", "#b42318"]]);
+    $("#dm-out").innerHTML = r.events.length ? `<div class="card alert"><b>${r.events.length} event${r.events.length > 1 ? "s" : ""}<\/b>: ` +
+      r.events.map(e => `${fx(e.start / 60, 2)} h to ${fx(e.end / 60, 2)} h, ${e.epochs} epoch${e.epochs > 1 ? "s" : ""}, peak ${fx(e.peak, 2)} m`).join("; ") + "<\/div>" :
+      `<div class="card okbox"><b>No event.<\/b><\/div>`;
+  }
+  ["#dm-sys", "#dm-kind", "#dm-mag", "#dm-dur", "#dm-gap", "#dm-rule", "#dm-seed"].forEach(id => $(id).addEventListener("input", demo));
+  demo();
+
+  // ------------------------------------------------------------------ limits
+  $("#lim-review").innerHTML = D.review_notes.map(s => `<li>${md(s)}<\/li>`).join("");
+  $("#lim-readme").innerHTML = D.limits.map(s => `<li>${md(s)}<\/li>`).join("");
+})();
+</script>
+</body></html>

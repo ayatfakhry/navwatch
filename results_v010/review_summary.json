@@ -1,0 +1,39 @@
+{
+ "source": "results_v010/events.csv (v0.1.0 run)",
+ "events": 95,
+ "groups": {
+  "message past its validity (v0.1.0 selection artefact, most likely)": 50,
+  "G03 noise tail": 19,
+  "matches a GPS NANU": 11,
+  "unexplained single satellite": 6,
+  "Galileo E14/E18 (declared not usable)": 6,
+  "constellation cluster, message within validity": 3
+ },
+ "past_validity": 50,
+ "past_validity_in_cluster": 47,
+ "past_validity_single": 3,
+ "past_validity_single_list": [
+  {
+   "sat": "G17",
+   "start": "2024-06-08 18:30:00",
+   "max_age_h": 3.92,
+   "peak_orbit_m": 44.08,
+   "peak_clock_m": 0.16
+  },
+  {
+   "sat": "G08",
+   "start": "2024-06-17 17:25:00",
+   "max_age_h": 3.92,
+   "peak_orbit_m": 25.02,
+   "peak_clock_m": 0.61
+  },
+  {
+   "sat": "G23",
+   "start": "2024-09-02 12:30:00",
+   "max_age_h": 3.92,
+   "peak_orbit_m": 24.18,
+   "peak_clock_m": 0.15
+  }
+ ],
+ "rule": "GPS max_age_h > 2.0 h, Galileo > 4.0 h"
+}

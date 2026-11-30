@@ -1,0 +1,94 @@
+{
+  "esa": {
+    "median_sisre": {
+      "E": 0.076,
+      "G": 0.225
+    },
+    "epochs": 2241763,
+    "events_shared": 31,
+    "events_per_sat": 31,
+    "shared_threshold": {
+      "E": 2.0,
+      "G": 2.0
+    },
+    "per_sat_threshold_range": [
+      2.0,
+      2.0
+    ],
+    "per_sat_threshold_above_2m": []
+  },
+  "gfz": {
+    "median_sisre": {
+      "E": 0.078,
+      "G": 0.229
+    },
+    "epochs": 2270306,
+    "events_shared": 35,
+    "events_per_sat": 35,
+    "shared_threshold": {
+      "E": 2.0,
+      "G": 2.0
+    },
+    "per_sat_threshold_range": [
+      2.0,
+      2.0
+    ],
+    "per_sat_threshold_above_2m": []
+  },
+  "igs": {
+    "median_sisre": {
+      "G": 0.225
+    },
+    "epochs": 426780,
+    "events_shared": 14,
+    "events_per_sat": 14,
+    "shared_threshold": {
+      "G": 2.0
+    },
+    "per_sat_threshold_range": [
+      2.0,
+      2.0
+    ],
+    "per_sat_threshold_above_2m": []
+  },
+  "event_agreement": {
+    "shared:esa_vs_gfz": {
+      "esa_events": 31,
+      "other_events": 35,
+      "esa_confirmed_by_other": 30,
+      "other_confirmed_by_esa": 33
+    },
+    "shared:esa_vs_igs": {
+      "esa_events": 19,
+      "other_events": 14,
+      "esa_confirmed_by_other": 12,
+      "other_confirmed_by_esa": 12
+    },
+    "per_sat:esa_vs_gfz": {
+      "esa_events": 31,
+      "other_events": 35,
+      "esa_confirmed_by_other": 30,
+      "other_confirmed_by_esa": 33
+    },
+    "per_sat:esa_vs_igs": {
+      "esa_events": 19,
+      "other_events": 14,
+      "esa_confirmed_by_other": 12,
+      "other_confirmed_by_esa": 12
+    }
+  },
+  "epoch_agreement": {
+    "esa_vs_gfz": {
+      "common_epochs": 2240254,
+      "median_abs_diff_m": 0.017,
+      "p99_abs_diff_m": 0.124,
+      "pearson_r": 1.0
+    },
+    "esa_vs_igs": {
+      "common_epochs": 416866,
+      "median_abs_diff_m": 0.012,
+      "p99_abs_diff_m": 0.064,
+      "pearson_r": 0.8538
+    }
+  }
+}

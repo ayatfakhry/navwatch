@@ -1,0 +1,17 @@
+{
+ "source": "results/events_matched.csv (v0.2.0 run, ICD message selection)",
+ "events": 31,
+ "groups": {
+  "matches a GPS NANU": 11,
+  "Galileo E14/E18 (declared not usable)": 11,
+  "message past its validity (v0.1.0 selection artefact, most likely)": 0,
+  "constellation cluster, message within validity": 0,
+  "unexplained single satellite": 9,
+  "G03 noise tail": 0
+ },
+ "past_validity": 0,
+ "past_validity_in_cluster": 0,
+ "past_validity_single": 0,
+ "past_validity_single_list": [],
+ "rule": "GPS max_age_h > 2.0 h, Galileo > 4.0 h"
+}

@@ -1,0 +1,14 @@
+{
+ "reference": "2024-05-01..2024-05-14",
+ "test": "2024-05-15..2024-09-30",
+ "satellites": 37,
+ "test_epochs": 1205854,
+ "median_sisre_m": 0.403,
+ "threshold_m": 2.139,
+ "events": 540,
+ "median_by_prn_group": {
+  "BDS-3": 0.375,
+  "IGSO/MEO BDS-2": 0.469
+ },
+ "median_clock_bias_removed_m": 6.79
+}

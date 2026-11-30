@@ -1,0 +1,39 @@
+{
+ "E": {
+  "epochs": 980495,
+  "accuracy_median_m": 3.12,
+  "accuracy_values": [
+   3.12,
+   3.6
+  ],
+  "sisre_median_m": 0.072,
+  "ratio_median": 0.023,
+  "ratio_p99": 0.098,
+  "share_above_1": 6.119358079337478e-06,
+  "share_above_3": 0.0,
+  "share_above_4_42": 0.0,
+  "epochs_above_4_42": 0,
+  "sats_with_above_4_42": []
+ },
+ "G": {
+  "epochs": 1121827,
+  "accuracy_median_m": 2.0,
+  "accuracy_values": [
+   2.0,
+   2.4,
+   2.8,
+   2.83,
+   3.4,
+   4.0,
+   5.7
+  ],
+  "sisre_median_m": 0.227,
+  "ratio_median": 0.112,
+  "ratio_p99": 0.396,
+  "share_above_1": 4.457015208227294e-06,
+  "share_above_3": 0.0,
+  "share_above_4_42": 0.0,
+  "epochs_above_4_42": 0,
+  "sats_with_above_4_42": []
+ }
+}

@@ -1,0 +1,21 @@
+{
+ "data": "brdc1180_8sats.21n + cod_2021118_18h_8sats.sp3 (tests/fixtures/SOURCES.md)",
+ "rules": {
+  "icd": {
+   "epochs": 583,
+   "age_h_min": -1.92,
+   "age_h_max": 2.0,
+   "epochs_beyond_validity": 0,
+   "err_3d_median_m": 1.677,
+   "err_3d_max_m": 2.6
+  },
+  "legacy": {
+   "epochs": 584,
+   "age_h_min": 0.0,
+   "age_h_max": 2.0,
+   "epochs_beyond_validity": 1,
+   "err_3d_median_m": 1.745,
+   "err_3d_max_m": 3.601
+  }
+ }
+}

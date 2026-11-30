@@ -1,0 +1,35 @@
+{
+  "version": "0.2.0",
+  "selection": "icd",
+  "detector_protocol": "v0.2",
+  "protocol": {
+    "k_sigma": 8.0,
+    "floor_m": 2.0,
+    "min_epochs": 2,
+    "gap_epochs": 3,
+    "epoch_s": 300,
+    "contiguous": true
+  },
+  "reference_days": "2024-05-01..2024-05-14",
+  "test_days": "2024-05-15..2024-09-30",
+  "calibration": {
+    "E": {
+      "median": 0.07908105487422265,
+      "sigma": 0.05116334741009404,
+      "clk_sigma": 0.1368684470653534
+    },
+    "G": {
+      "median": 0.22419422720485943,
+      "sigma": 0.13034539311305995,
+      "clk_sigma": 0.19742947816848755
+    }
+  },
+  "thresholds_m": {
+    "E": 2.0,
+    "G": 2.0
+  },
+  "test_epochs": 2241763,
+  "test_days_count": 139,
+  "satellites": 56,
+  "events": 31
+}

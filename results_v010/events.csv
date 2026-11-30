@@ -1,0 +1,96 @@
+sat,start,end,epochs,peak_sisre_m,peak_clock_m,peak_orbit_m,health_flag_set,first_health_flag,alarm_lead_min,max_age_h,reference,cluster
+G17,2024-05-17 00:00:00,2024-05-17 07:55:00,96,7.21,7.25,1.13,True,2024-05-17 04:00:00,240.0,1.92,NANU 2024022 (unusable),False
+G07,2024-05-27 00:00:00,2024-05-27 19:55:00,240,34263.23,34263.01,3.29,True,2024-05-27 00:00:00,0.0,1.92,NANU 2024030 (unusable),False
+G07,2024-05-27 20:20:00,2024-05-29 21:55:00,598,50.11,50.1,7.66,True,2024-05-27 20:20:00,0.0,1.92,NANU 2024030 (unusable),False
+G03,2024-05-29 01:30:00,2024-05-29 01:50:00,5,2.06,1.94,2.89,False,,,1.83,no matching notice found,False
+G03,2024-05-29 03:50:00,2024-05-29 03:55:00,2,2.08,1.9,0.31,False,,,1.92,no matching notice found,False
+G07,2024-05-30 11:10:00,2024-05-30 21:55:00,130,5.13,5.07,2.34,True,2024-05-30 11:10:00,0.0,1.92,NANU 2024030 (unusable),False
+G07,2024-05-31 11:05:00,2024-05-31 21:55:00,130,5.22,5.24,1.89,True,2024-05-31 11:05:00,0.0,1.92,NANU 2024030 (unusable),False
+G07,2024-06-01 08:55:00,2024-06-01 21:55:00,154,6.01,5.97,2.72,True,2024-06-01 08:55:00,0.0,1.92,NANU 2024030 (unusable),False
+G07,2024-06-02 09:35:00,2024-06-02 21:55:00,145,4.33,4.28,3.36,True,2024-06-02 09:35:00,0.0,1.92,NANU 2024030 (unusable),False
+G20,2024-06-03 16:40:00,2024-06-03 21:55:00,64,6.9,6.95,4.13,False,,,1.93,no matching notice found,False
+G07,2024-06-03 17:05:00,2024-06-03 21:55:00,59,3.07,3.02,2.3,True,2024-06-03 17:05:00,0.0,1.92,NANU 2024030 (unusable),False
+G17,2024-06-08 18:30:00,2024-06-08 19:55:00,18,31.96,0.16,44.08,False,,,3.92,no matching notice found,False
+G03,2024-06-10 07:35:00,2024-06-10 07:40:00,2,2.03,2.32,0.44,False,,,1.67,no matching notice found,False
+G03,2024-06-10 12:35:00,2024-06-10 13:55:00,17,2.35,1.9,0.55,False,,,1.92,no matching notice found,False
+E18,2024-06-14 10:45:00,2024-06-15 09:15:00,272,88.63,88.93,1.08,True,2024-06-14 10:45:00,0.0,1.08,declared not usable by the Galileo service (NAGU 2021008),False
+G08,2024-06-17 17:25:00,2024-06-17 17:55:00,7,5.04,0.61,25.02,False,,,3.92,no matching notice found,False
+E14,2024-06-18 04:05:00,2024-06-18 04:15:00,3,3.53,0.24,21.73,True,2024-06-18 04:05:00,0.0,2.58,declared not usable by the Galileo service (NAGU 2021008),False
+G03,2024-06-24 23:15:00,2024-06-24 23:55:00,9,2.29,2.05,1.4,False,,,1.92,no matching notice found,False
+G23,2024-06-28 00:00:00,2024-06-28 00:40:00,9,2167.96,0.27,2181.77,True,2024-06-28 00:00:00,0.0,0.67,NANU 2024036 (forecast outage summary),False
+G03,2024-07-07 07:50:00,2024-07-07 07:55:00,2,2.1,2.25,0.69,False,,,1.92,no matching notice found,False
+G03,2024-07-07 09:15:00,2024-07-07 09:55:00,9,2.42,2.36,0.44,False,,,1.92,no matching notice found,False
+G03,2024-07-10 21:35:00,2024-07-10 21:55:00,5,2.12,2.14,0.97,False,,,1.92,no matching notice found,False
+E12,2024-07-21 17:50:00,2024-07-21 23:35:00,70,29.8,29.64,0.43,False,,,0.92,no matching notice found,False
+G03,2024-07-23 07:35:00,2024-07-23 07:55:00,5,2.12,2.14,1.04,False,,,1.92,no matching notice found,False
+E14,2024-07-27 14:40:00,2024-07-27 15:05:00,6,6.8,0.33,18.2,True,2024-07-27 14:40:00,0.0,2.92,declared not usable by the Galileo service (NAGU 2021008),False
+E18,2024-08-02 07:45:00,2024-08-02 08:25:00,9,5.92,5.98,0.29,True,2024-08-02 07:45:00,0.0,1.58,declared not usable by the Galileo service (NAGU 2021008),False
+E18,2024-08-02 09:00:00,2024-08-02 11:25:00,30,14.75,14.57,0.23,True,2024-08-02 09:00:00,0.0,1.08,declared not usable by the Galileo service (NAGU 2021008),False
+G03,2024-08-04 08:15:00,2024-08-04 09:55:00,21,2.82,2.64,0.65,False,,,1.92,no matching notice found,False
+G21,2024-08-10 18:05:00,2024-08-10 23:55:00,71,9.15,9.58,5.07,False,,,1.92,no matching notice found,False
+G29,2024-08-15 23:00:00,2024-08-16 00:00:00,13,99.9,99.9,0.7,True,2024-08-16 00:00:00,60.0,1.92,NANU 2024040 (forecast outage summary),False
+G03,2024-08-16 06:55:00,2024-08-16 07:55:00,13,2.77,2.58,0.93,False,,,1.92,no matching notice found,False
+G03,2024-08-19 20:50:00,2024-08-19 21:55:00,14,2.46,2.06,1.44,False,,,1.92,no matching notice found,False
+G15,2024-08-21 16:00:00,2024-08-21 17:55:00,24,4.06,0.61,20.4,False,,,1.92,no matching notice found,False
+G03,2024-08-31 23:35:00,2024-08-31 23:55:00,5,2.18,1.99,0.79,False,,,1.92,no matching notice found,False
+G03,2024-09-01 01:05:00,2024-09-01 01:55:00,11,2.29,2.32,1.86,False,,,1.92,no matching notice found,False
+G03,2024-09-01 07:05:00,2024-09-01 07:55:00,11,2.28,2.09,1.92,False,,,1.92,no matching notice found,False
+G23,2024-09-02 12:30:00,2024-09-02 13:55:00,18,23.74,0.15,24.18,False,,,3.92,no matching notice found,False
+G25,2024-09-04 06:45:00,2024-09-04 06:55:00,3,3.53,0.03,4.05,False,,,2.92,no matching notice found,True
+G31,2024-09-04 10:10:00,2024-09-04 10:55:00,10,10.56,0.81,34.92,False,,,3.92,no matching notice found,True
+G25,2024-09-04 10:25:00,2024-09-04 10:55:00,7,5.29,0.01,24.71,False,,,3.92,no matching notice found,True
+G27,2024-09-04 10:30:00,2024-09-04 10:55:00,6,4.75,0.17,6.66,False,,,3.92,no matching notice found,True
+G32,2024-09-04 10:40:00,2024-09-04 10:55:00,4,3.17,0.14,8.94,False,,,3.92,no matching notice found,True
+G12,2024-09-04 10:50:00,2024-09-04 10:55:00,2,2.55,0.25,12.48,False,,,2.92,no matching notice found,True
+G22,2024-09-04 14:15:00,2024-09-04 14:55:00,9,8.25,0.49,20.43,False,,,3.92,no matching notice found,True
+G27,2024-09-04 14:20:00,2024-09-04 14:55:00,8,4.42,0.26,29.42,False,,,3.92,no matching notice found,True
+G32,2024-09-04 14:20:00,2024-09-04 14:55:00,8,9.24,0.1,13.22,False,,,3.92,no matching notice found,True
+G12,2024-09-04 14:25:00,2024-09-04 14:55:00,7,5.21,0.38,15.11,False,,,3.92,no matching notice found,True
+G31,2024-09-04 14:30:00,2024-09-04 14:55:00,6,4.26,0.98,24.96,False,,,3.92,no matching notice found,True
+G25,2024-09-04 14:30:00,2024-09-04 14:55:00,6,3.99,0.09,10.69,False,,,3.92,no matching notice found,True
+G03,2024-09-04 14:35:00,2024-09-04 14:55:00,5,2.75,1.11,16.4,False,,,3.92,no matching notice found,True
+G09,2024-09-04 14:40:00,2024-09-04 14:55:00,4,3.64,0.21,6.29,False,,,3.92,no matching notice found,True
+G29,2024-09-04 14:40:00,2024-09-04 14:55:00,4,4.36,0.08,8.87,False,,,2.92,no matching notice found,True
+G24,2024-09-04 18:15:00,2024-09-04 18:55:00,9,7.97,0.04,35.91,False,,,3.92,no matching notice found,True
+G22,2024-09-04 18:15:00,2024-09-04 18:55:00,9,8.75,0.55,22.3,False,,,3.92,no matching notice found,True
+G27,2024-09-04 18:20:00,2024-09-04 18:55:00,8,6.07,0.34,14.97,False,,,3.92,no matching notice found,True
+G09,2024-09-04 18:20:00,2024-09-04 18:55:00,8,7.93,0.23,19.84,False,,,3.92,no matching notice found,True
+G06,2024-09-04 18:20:00,2024-09-04 18:55:00,8,6.25,0.13,12.39,False,,,2.92,no matching notice found,True
+G31,2024-09-04 18:30:00,2024-09-04 18:55:00,6,5.64,1.13,12.66,False,,,3.92,no matching notice found,True
+G12,2024-09-04 18:30:00,2024-09-04 18:55:00,6,4.59,0.79,6.2,False,,,3.92,no matching notice found,True
+G21,2024-09-04 18:30:00,2024-09-04 18:55:00,6,6.19,0.51,11.32,False,,,2.92,no matching notice found,True
+G17,2024-09-04 18:40:00,2024-09-04 18:55:00,4,4.18,0.38,6.23,False,,,2.92,no matching notice found,True
+G03,2024-09-04 18:45:00,2024-09-04 18:55:00,3,3.28,1.32,14.48,False,,,3.92,no matching notice found,True
+G32,2024-09-04 18:50:00,2024-09-04 18:55:00,2,2.76,0.44,13.54,False,,,3.92,no matching notice found,True
+G03,2024-09-04 19:30:00,2024-09-04 19:55:00,6,2.12,1.52,1.39,False,,,0.92,no matching notice found,True
+G21,2024-09-04 19:30:00,2024-09-04 19:50:00,5,2.2,0.39,1.88,False,,,0.83,no matching notice found,True
+G21,2024-09-04 22:00:00,2024-09-04 22:55:00,12,19.25,0.54,18.92,False,,,3.92,no matching notice found,True
+G07,2024-09-04 22:05:00,2024-09-04 22:55:00,11,9.84,0.84,12.28,False,,,3.92,no matching notice found,True
+G15,2024-09-04 22:10:00,2024-09-04 22:55:00,10,14.46,0.66,29.48,False,,,3.92,no matching notice found,True
+G26,2024-09-04 22:20:00,2024-09-04 22:55:00,8,7.2,0.29,10.97,False,,,3.92,no matching notice found,True
+G05,2024-09-04 22:25:00,2024-09-04 22:55:00,7,6.08,0.46,14.02,False,,,3.92,no matching notice found,True
+G24,2024-09-04 22:25:00,2024-09-04 22:55:00,7,7.28,0.16,24.74,False,,,3.92,no matching notice found,True
+G17,2024-09-04 22:25:00,2024-09-04 22:55:00,7,8.05,0.42,10.74,False,,,3.92,no matching notice found,True
+G06,2024-09-04 22:30:00,2024-09-04 22:55:00,6,2.48,0.03,15.46,False,,,3.92,no matching notice found,True
+G10,2024-09-04 22:35:00,2024-09-04 22:55:00,5,3.25,0.03,22.58,False,,,3.92,no matching notice found,True
+G29,2024-09-04 22:35:00,2024-09-04 22:55:00,5,3.92,0.47,9.78,False,,,3.92,no matching notice found,True
+G16,2024-09-04 22:45:00,2024-09-04 22:55:00,3,2.94,0.11,2.92,False,,,2.92,no matching notice found,True
+G08,2024-09-04 22:50:00,2024-09-04 22:55:00,2,2.89,0.37,7.08,False,,,3.92,no matching notice found,True
+G15,2024-09-05 02:05:00,2024-09-05 02:55:00,11,13.89,0.86,35.34,False,,,3.92,no matching notice found,True
+G05,2024-09-05 02:10:00,2024-09-05 02:55:00,10,12.36,0.16,22.09,False,,,3.92,no matching notice found,True
+G21,2024-09-05 02:20:00,2024-09-05 02:55:00,8,14.95,0.52,31.25,False,,,3.92,no matching notice found,True
+G26,2024-09-05 02:20:00,2024-09-05 02:55:00,8,8.0,0.25,21.48,False,,,3.92,no matching notice found,True
+G13,2024-09-05 02:25:00,2024-09-05 02:55:00,7,3.93,1.54,12.36,False,,,2.92,no matching notice found,True
+G30,2024-09-05 02:35:00,2024-09-05 02:55:00,5,4.88,0.4,5.34,False,,,2.92,no matching notice found,True
+G02,2024-09-05 02:35:00,2024-09-05 02:55:00,5,6.38,0.89,7.41,False,,,2.92,no matching notice found,True
+G16,2024-09-05 02:45:00,2024-09-05 02:55:00,3,2.8,0.06,13.78,False,,,3.92,no matching notice found,True
+G02,2024-09-05 03:30:00,2024-09-05 03:55:00,6,2.19,0.89,3.03,False,,,0.92,no matching notice found,True
+G13,2024-09-05 04:55:00,2024-09-05 05:45:00,11,2.44,1.92,1.85,False,,,2.75,no matching notice found,True
+E18,2024-09-08 08:00:00,2024-09-08 08:05:00,2,3.94,0.03,4.03,True,2024-09-08 08:00:00,0.0,2.25,declared not usable by the Galileo service (NAGU 2021008),False
+G03,2024-09-12 22:40:00,2024-09-12 23:55:00,16,2.49,2.31,0.63,False,,,1.92,no matching notice found,False
+G03,2024-09-13 01:50:00,2024-09-13 01:55:00,2,2.07,2.09,1.97,False,,,1.92,no matching notice found,False
+G03,2024-09-13 05:20:00,2024-09-13 05:55:00,8,2.28,2.13,1.6,False,,,1.92,no matching notice found,False
+G17,2024-09-18 23:40:00,2024-09-19 00:00:00,5,67.57,67.76,1.58,True,2024-09-19 00:00:00,20.0,1.92,NANU 2024044 (forecast outage summary),False
+G27,2024-09-22 03:45:00,2024-09-22 03:55:00,3,2.12,2.14,1.06,False,,,1.92,no matching notice found,False
+G27,2024-09-22 05:45:00,2024-09-22 07:55:00,27,3.26,3.2,2.27,False,,,1.93,no matching notice found,False
+G03,2024-09-25 07:05:00,2024-09-25 07:55:00,11,2.28,1.78,0.51,False,,,1.92,no matching notice found,False

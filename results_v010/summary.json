@@ -1,0 +1,31 @@
+{
+  "protocol": {
+    "k_sigma": 8.0,
+    "floor_m": 2.0,
+    "min_epochs": 2,
+    "gap_epochs": 3,
+    "epoch_s": 300
+  },
+  "reference_days": "2024-05-01..2024-05-14",
+  "test_days": "2024-05-15..2024-09-30",
+  "calibration": {
+    "E": {
+      "median": 0.07387731529037733,
+      "sigma": 0.04694543426798338,
+      "clk_sigma": 0.12664929032325745
+    },
+    "G": {
+      "median": 0.24733424292170397,
+      "sigma": 0.1460741514713065,
+      "clk_sigma": 0.21758437156677246
+    }
+  },
+  "thresholds_m": {
+    "E": 2.0,
+    "G": 2.0
+  },
+  "test_epochs": 2239674,
+  "test_days_count": 139,
+  "satellites": 56,
+  "events": 95
+}
